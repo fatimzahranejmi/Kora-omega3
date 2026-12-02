@@ -1,0 +1,20 @@
+﻿{
+  "manifest_version": 3,
+  "name": "Google Tasks Kanban Board",
+  "version": "1.0.2",
+  "description": "Customizable Kanban board on top of Google Tasks with color-coded areas, urgency tags, and WIP limits.",
+  "action": {
+    "default_title": "Open Google Tasks Kanban"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "identity"
+  ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}

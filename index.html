@@ -1,0 +1,258 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Tasks Kanban</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Tasks Kanban">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Google Identity Services client script for OAuth 2.0 -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand-section">
+        <h1 class="brand-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/>
+          </svg>
+          Tasks Kanban
+        </h1>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnOpenImportModal" class="btn btn-primary" title="Choose and import tasks from your Google Area Task Lists">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          <span>Choose from Task List</span>
+        </button>
+
+        <button id="btnOpenSettings" class="btn" title="Customize Areas & Google Task Lists">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          Settings
+        </button>
+
+        <button id="btnAuth" class="btn btn-primary" title="Google Sign In">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+          <span id="authBtnLabel">Sign in with Google</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Navigation Bars -->
+    <div class="filter-container">
+      <!-- Area Filters -->
+      <div class="filter-row" id="areaFilterRow">
+        <span class="filter-label">Area:</span>
+        <button class="filter-pill active" data-area-id="all">All Areas</button>
+      </div>
+
+      <!-- Urgency Filters -->
+      <div class="filter-row" id="urgencyFilterRow">
+        <span class="filter-label">Urgency:</span>
+        <button class="filter-pill active" data-urgency="all">All</button>
+        <button class="filter-pill pill-urgent" data-urgency="urgent">⚡ Urgent Only</button>
+        <button class="filter-pill" data-urgency="not-urgent">⏳ Not Urgent Only</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Kanban Board Container -->
+  <main class="board-container" id="boardContainer">
+    <!-- Populated by kanban.js -->
+  </main>
+
+  <!-- Modal: Choose / Import from Existing Task Lists -->
+  <div id="importTasksModal" class="modal-backdrop hidden">
+    <div class="modal-box modal-large">
+      <div class="modal-header">
+        <h3>Choose Task from Area Lists</h3>
+        <button type="button" class="btn-icon" id="btnCloseImportModal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-content">
+        <div class="import-section-header">
+          <div style="flex:1; margin-right: 1rem;">
+            <label for="importAreaSelect" style="font-size:0.8rem; font-weight:600; color:#334155; display:block; margin-bottom:0.25rem;">
+              Select Area List (Google Tasks):
+            </label>
+            <select id="importAreaSelect" class="form-control" style="font-size:0.85rem;">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <div style="width: 170px;">
+            <label for="importTargetColumn" style="font-size:0.8rem; font-weight:600; color:#334155; display:block; margin-bottom:0.25rem;">
+              Add to Board Column:
+            </label>
+            <select id="importTargetColumn" class="form-control" style="font-size:0.85rem;">
+              <option value="Backlog" selected>Backlog</option>
+              <option value="This Week">This Week</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Waiting">Waiting</option>
+              <option value="Done">Done</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="importTaskListContainer">
+          <!-- Populated dynamically with tasks in chosen area list -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="btnCancelImportModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Card Add & Edit -->
+  <div id="cardModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="cardModalTitle">Add New Card</h3>
+        <button type="button" class="btn-icon" id="btnCloseCardModal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-content">
+        <form id="cardForm">
+          <input type="hidden" id="cardFormTaskId" value="">
+          <input type="hidden" id="cardFormSourceList" value="Backlog">
+
+          <div class="form-group">
+            <label for="cardFormTitle">Title</label>
+            <input type="text" id="cardFormTitle" class="form-control" required placeholder="What needs to be done?">
+          </div>
+
+          <!-- Urgency selector -->
+          <div class="form-group">
+            <label>Urgency Level (Project Management Priority)</label>
+            <div class="urgency-selector-group">
+              <label class="urgency-option option-urgent" id="labelUrgent">
+                <input type="radio" name="cardUrgency" value="urgent">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                Urgent
+              </label>
+              <label class="urgency-option" id="labelNotUrgent">
+                <input type="radio" name="cardUrgency" value="not-urgent">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Not Urgent
+              </label>
+              <label class="urgency-option active" id="labelNoneUrgent">
+                <input type="radio" name="cardUrgency" value="" checked>
+                None
+              </label>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cardFormArea">Area (Color Tag & List)</label>
+              <select id="cardFormArea" class="form-control">
+                <option value="">(No Area / Untagged)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="cardFormDue">Due Date</label>
+              <input type="date" id="cardFormDue" class="form-control">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="cardFormNotes">Notes</label>
+            <textarea id="cardFormNotes" class="form-control" placeholder="Additional details (urgency and area tags will be handled automatically)"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger hidden" id="btnDeleteCard">Delete Card</button>
+        <button type="button" class="btn" id="btnCancelCard">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnSaveCard">Save Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings (Areas & Google OAuth Config) -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-box modal-large">
+      <div class="modal-header">
+        <h3>Settings & Area Customization</h3>
+        <button type="button" class="btn-icon" id="btnCloseSettings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-content">
+        <div class="form-group">
+          <label for="settingsClientId">Google OAuth Client ID</label>
+          <input type="text" id="settingsClientId" class="form-control" placeholder="e.g. 123456789-abcdefg.apps.googleusercontent.com">
+          <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">
+            Saved locally in your browser.
+          </p>
+        </div>
+
+        <hr style="margin: 1.25rem 0; border: none; border-top: 1px solid var(--border-subtle);">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+          <label style="font-size:0.9rem; font-weight:600; color:#334155;">Custom Color-Coded Areas & Google Task Lists</label>
+          <button type="button" class="btn btn-primary" id="btnAddNewArea" style="font-size:0.8rem; padding:0.25rem 0.5rem;">
+            + Add Area & List
+          </button>
+        </div>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom: 0.85rem;">
+          Creating an Area automatically creates a matching Task List in your Google Tasks account!
+        </p>
+
+        <div id="areaSettingsList" class="area-settings-list">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div style="margin-top: 1rem;">
+          <button type="button" class="btn" id="btnResetDefaultAreas" style="font-size:0.8rem;">
+            Reset Areas to Defaults
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btnSaveSettings">Save & Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Missing Board Lists Prompt -->
+  <div id="missingListsModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Create Missing Board Lists</h3>
+      </div>
+      <div class="modal-content">
+        <p style="font-size:0.875rem; margin-bottom: 0.75rem;">
+          To use the Kanban board, the following Google Tasks lists are required:
+        </p>
+        <ul id="missingListsList" style="padding-left:1.5rem; font-size:0.85rem; color:#b91c1c; font-weight:600; margin-bottom:1rem;">
+          <!-- Dynamically populated -->
+        </ul>
+        <p style="font-size:0.825rem; color:var(--text-muted);">
+          Your other personal lists (like Daily, Groceries, etc.) will stay completely untouched and ignored.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btnCreateMissingLists">Create Lists Automatically</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Main JavaScript App Entry -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
